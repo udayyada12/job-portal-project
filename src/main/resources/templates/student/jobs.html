@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="list-group shadow-sm">
+                <a th:href="@{/student/dashboard}" class="list-group-item list-group-item-action"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+                <a th:href="@{/student/profile}" class="list-group-item list-group-item-action"><i class="bi bi-person me-2"></i>My Profile</a>
+                <a th:href="@{/student/jobs}" class="list-group-item list-group-item-action active"><i class="bi bi-search me-2"></i>Find Jobs</a>
+                <a th:href="@{/student/applications}" class="list-group-item list-group-item-action"><i class="bi bi-file-earmark-text me-2"></i>My Applications</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Available Jobs</h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${jobs.empty}" class="alert alert-info">
+                        No jobs available right now. Please check back later.
+                    </div>
+                    
+                    <div class="row row-cols-1 row-cols-md-2 g-4">
+                        <div class="col" th:each="job : ${jobs}">
+                            <div class="card h-100 border job-card">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary fw-bold" th:text="${job.title}">Job Title</h5>
+                                    <h6 class="card-subtitle mb-3 text-muted"><i class="bi bi-building"></i> <span th:text="${job.employer.fullName}">Company</span></h6>
+                                    
+                                    <ul class="list-unstyled text-muted small mb-3">
+                                        <li><i class="bi bi-geo-alt"></i> <span th:text="${job.location}">Location</span></li>
+                                        <li><i class="bi bi-cash-stack"></i> <span th:text="${job.salary}">Salary</span></li>
+                                        <li><i class="bi bi-briefcase"></i> <span th:text="${job.experienceRequired}">Experience</span></li>
+                                    </ul>
+                                    
+                                    <p class="card-text text-truncate-2" th:text="${job.description}">Description...</p>
+                                </div>
+                                <div class="card-footer bg-white border-top-0 pt-0 pb-3">
+                                    <a th:href="@{/student/job/{id}(id=${job.id})}" class="btn btn-outline-primary btn-sm w-100">View Details & Apply</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

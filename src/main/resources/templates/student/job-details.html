@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="list-group shadow-sm">
+                <a th:href="@{/student/dashboard}" class="list-group-item list-group-item-action"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+                <a th:href="@{/student/profile}" class="list-group-item list-group-item-action"><i class="bi bi-person me-2"></i>My Profile</a>
+                <a th:href="@{/student/jobs}" class="list-group-item list-group-item-action active"><i class="bi bi-search me-2"></i>Find Jobs</a>
+                <a th:href="@{/student/applications}" class="list-group-item list-group-item-action"><i class="bi bi-file-earmark-text me-2"></i>My Applications</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-5">
+                    
+                    <a th:href="@{/student/jobs}" class="text-decoration-none mb-4 d-inline-block">&larr; Back to jobs</a>
+                    
+                    <h2 class="fw-bold text-primary mb-1" th:text="${job.title}">Job Title</h2>
+                    <h4 class="text-muted mb-4"><i class="bi bi-building"></i> <span th:text="${job.employer.fullName}">Company Name</span></h4>
+                    
+                    <div class="row mb-5 bg-light p-3 rounded">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2"><i class="bi bi-geo-alt text-primary me-2"></i><strong>Location:</strong> <span th:text="${job.location}">Location</span></li>
+                                <li class="mb-2"><i class="bi bi-cash-stack text-success me-2"></i><strong>Salary:</strong> <span th:text="${job.salary}">Salary</span></li>
+                                <li><i class="bi bi-tags text-warning me-2"></i><strong>Category:</strong> <span th:text="${job.category}">Category</span></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2"><i class="bi bi-briefcase text-info me-2"></i><strong>Experience:</strong> <span th:text="${job.experienceRequired}">Experience</span></li>
+                                <li><i class="bi bi-calendar3 text-secondary me-2"></i><strong>Posted:</strong> <span th:text="${#temporals.format(job.postedDate, 'dd MMM yyyy')}">Date</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold border-bottom pb-2 mb-3">Job Description</h5>
+                    <p class="mb-4" style="white-space: pre-wrap;" th:text="${job.description}">Job description text...</p>
+                    
+                    <h5 class="fw-bold border-bottom pb-2 mb-3">Skills Required</h5>
+                    <p class="mb-5" th:text="${job.skillsRequired}">Skills...</p>
+
+                    <div class="d-grid gap-2 d-md-block border-top pt-4">
+                        <div th:if="${hasApplied}" class="alert alert-success d-inline-block w-100 text-center">
+                            <i class="bi bi-check-circle-fill me-2"></i> You have already applied for this job.
+                        </div>
+                        
+                        <form th:if="${!hasApplied}" th:action="@{/student/apply/{id}(id=${job.id})}" method="post">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">Apply Now</button>
+                        </form>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

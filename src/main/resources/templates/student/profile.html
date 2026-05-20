@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="list-group shadow-sm">
+                <a th:href="@{/student/dashboard}" class="list-group-item list-group-item-action"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+                <a th:href="@{/student/profile}" class="list-group-item list-group-item-action active"><i class="bi bi-person me-2"></i>My Profile</a>
+                <a th:href="@{/student/jobs}" class="list-group-item list-group-item-action"><i class="bi bi-search me-2"></i>Find Jobs</a>
+                <a th:href="@{/student/applications}" class="list-group-item list-group-item-action"><i class="bi bi-file-earmark-text me-2"></i>My Applications</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">My Profile</h5>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <div th:if="${param.success}" class="alert alert-success">
+                        Profile updated successfully!
+                    </div>
+
+                    <form th:action="@{/student/profile/update}" th:object="${user}" method="post" enctype="multipart/form-data">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" th:field="*{fullName}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email (Read Only)</label>
+                                <input type="email" class="form-control" th:field="*{email}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" class="form-control" th:field="*{phone}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-control" th:field="*{location}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Skills (Comma separated)</label>
+                            <input type="text" class="form-control" th:field="*{skills}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Education</label>
+                            <textarea class="form-control" th:field="*{education}" rows="3"></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Experience</label>
+                            <textarea class="form-control" th:field="*{experience}" rows="3"></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Resume (PDF, DOCX)</label>
+                            <div th:if="${user.resumeFileName != null}" class="mb-2 text-success">
+                                <i class="bi bi-file-earmark-check"></i> Current Resume: <strong th:text="${user.resumeFileName}"></strong>
+                            </div>
+                            <input class="form-control" type="file" id="resumeFile" name="resumeFile" accept=".pdf,.doc,.docx">
+                            <div class="form-text">Upload a new resume to update the existing one.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Update Profile</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Admin Dashboard</h2>
+            <p class="text-muted">System Overview and Management</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="list-group shadow-sm">
+                <a th:href="@{/admin/dashboard}" class="list-group-item list-group-item-action active"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+                <a th:href="@{/admin/users}" class="list-group-item list-group-item-action"><i class="bi bi-people me-2"></i>Manage Users</a>
+                <a th:href="@{/admin/jobs}" class="list-group-item list-group-item-action"><i class="bi bi-briefcase me-2"></i>Manage Jobs</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white h-100 shadow-sm border-0 text-center py-4">
+                        <div class="card-body">
+                            <i class="bi bi-people display-4 mb-3"></i>
+                            <h5 class="card-title">Total Students</h5>
+                            <h2 class="fw-bold" th:text="${studentCount}">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white h-100 shadow-sm border-0 text-center py-4">
+                        <div class="card-body">
+                            <i class="bi bi-building display-4 mb-3"></i>
+                            <h5 class="card-title">Total Employers</h5>
+                            <h2 class="fw-bold" th:text="${employerCount}">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-info text-white h-100 shadow-sm border-0 text-center py-4">
+                        <div class="card-body">
+                            <i class="bi bi-briefcase display-4 mb-3"></i>
+                            <h5 class="card-title">Total Jobs</h5>
+                            <h2 class="fw-bold" th:text="${jobCount}">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-grid gap-3 d-md-flex justify-content-md-start">
+                        <a th:href="@{/admin/users}" class="btn btn-outline-primary"><i class="bi bi-person-gear me-2"></i> View All Users</a>
+                        <a th:href="@{/admin/jobs}" class="btn btn-outline-success"><i class="bi bi-briefcase me-2"></i> View All Jobs</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

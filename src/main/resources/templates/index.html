@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- Hero Section -->
+<div class="bg-light p-5 rounded-lg m-3 mb-5 text-center hero-section">
+    <div class="container py-5">
+        <h1 class="display-4 fw-bold">Find Your Dream Job Today</h1>
+        <p class="lead text-muted">Browse thousands of jobs or post a job to hire top talent.</p>
+        
+        <form th:action="@{/search}" method="get" class="d-flex justify-content-center mt-4 mx-auto" style="max-width: 600px;">
+            <div class="input-group input-group-lg">
+                <input type="text" class="form-control" name="keyword" th:value="${keyword}" placeholder="Search jobs by title, category, or location...">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <h2 class="text-center mb-4">Latest Job Listings</h2>
+    
+    <div th:if="${jobs != null and jobs.empty}" class="alert alert-info text-center">
+        No jobs found. Please check back later or try a different search.
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col" th:each="job : ${jobs}">
+            <div class="card h-100 shadow-sm job-card">
+                <div class="card-body">
+                    <h5 class="card-title text-primary" th:text="${job.title}">Job Title</h5>
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-building"></i> <span th:text="${job.employer.fullName}">Company</span></h6>
+                    
+                    <p class="card-text text-truncate-2 mt-3" th:text="${job.description}">Description...</p>
+                    
+                    <ul class="list-unstyled text-muted small mt-3">
+                        <li><i class="bi bi-geo-alt"></i> <span th:text="${job.location}">Location</span></li>
+                        <li><i class="bi bi-cash-stack"></i> <span th:text="${job.salary}">Salary</span></li>
+                        <li><i class="bi bi-tags"></i> <span th:text="${job.category}">Category</span></li>
+                    </ul>
+                </div>
+                <div class="card-footer bg-white border-top-0 pb-3">
+                    <a th:href="@{/student/job/{id}(id=${job.id})}" class="btn btn-outline-primary w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

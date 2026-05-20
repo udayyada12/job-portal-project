@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="list-group shadow-sm">
+                <a th:href="@{/admin/dashboard}" class="list-group-item list-group-item-action"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+                <a th:href="@{/admin/users}" class="list-group-item list-group-item-action active"><i class="bi bi-people me-2"></i>Manage Users</a>
+                <a th:href="@{/admin/jobs}" class="list-group-item list-group-item-action"><i class="bi bi-briefcase me-2"></i>Manage Jobs</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">All Users</h5>
+                </div>
+                <div class="card-body p-0">
+                    
+                    <div th:if="${param.deleted}" class="alert alert-success m-3">
+                        User deleted successfully.
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Registered Date</th>
+                                    <th class="pe-4 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="user : ${users}">
+                                    <td class="ps-4" th:text="${user.id}">1</td>
+                                    <td class="fw-bold" th:text="${user.fullName}">Name</td>
+                                    <td th:text="${user.email}">Email</td>
+                                    <td>
+                                        <span class="badge" 
+                                              th:classappend="${user.role.name() == 'ADMIN' ? 'bg-danger' : (user.role.name() == 'EMPLOYER' ? 'bg-success' : 'bg-primary')}"
+                                              th:text="${user.role}">Role</span>
+                                    </td>
+                                    <td th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">Date</td>
+                                    <td class="pe-4 text-center">
+                                        <a th:if="${user.role.name() != 'ADMIN'}" th:href="@{/admin/user/delete/{id}(id=${user.id})}" 
+                                           class="btn btn-sm btn-outline-danger" 
+                                           onclick="return confirm('Are you sure you want to delete this user?');"
+                                           title="Delete User">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                        <span th:if="${user.role.name() == 'ADMIN'}" class="text-muted small">N/A</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

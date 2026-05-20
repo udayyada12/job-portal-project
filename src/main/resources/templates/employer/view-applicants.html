@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="list-group shadow-sm">
+                <a th:href="@{/employer/dashboard}" class="list-group-item list-group-item-action"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+                <a th:href="@{/employer/post-job}" class="list-group-item list-group-item-action"><i class="bi bi-plus-circle me-2"></i>Post a Job</a>
+                <a th:href="@{/employer/jobs}" class="list-group-item list-group-item-action"><i class="bi bi-briefcase me-2"></i>Manage Jobs</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body bg-white py-4 d-flex justify-content-between align-items-center rounded">
+                    <div>
+                        <h4 class="mb-1">Applicants for: <span class="text-primary fw-bold" th:text="${job.title}">Job Title</span></h4>
+                        <p class="text-muted mb-0"><i class="bi bi-geo-alt me-1"></i> <span th:text="${job.location}">Location</span> &bull; Posted on <span th:text="${#temporals.format(job.postedDate, 'dd MMM yyyy')}">Date</span></p>
+                    </div>
+                    <a th:href="@{/employer/jobs}" class="btn btn-outline-secondary btn-sm">&larr; Back to Jobs</a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    
+                    <div th:if="${param.updated}" class="alert alert-success m-3">
+                        Application status updated successfully.
+                    </div>
+
+                    <div th:if="${applications.empty}" class="alert alert-info m-4">
+                        No one has applied for this job yet.
+                    </div>
+                    
+                    <div class="table-responsive" th:if="${!applications.empty}">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Applicant Name</th>
+                                    <th>Applied Date</th>
+                                    <th>Resume</th>
+                                    <th>Current Status</th>
+                                    <th class="pe-4">Update Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="app : ${applications}">
+                                    <td class="ps-4">
+                                        <div class="fw-bold" th:text="${app.student.fullName}">Name</div>
+                                        <div class="small text-muted" th:text="${app.student.email}">Email</div>
+                                        <div class="small text-muted" th:if="${app.student.phone != null}"><i class="bi bi-telephone"></i> <span th:text="${app.student.phone}">Phone</span></div>
+                                    </td>
+                                    <td th:text="${#temporals.format(app.appliedDate, 'dd MMM yyyy')}">Date</td>
+                                    <td>
+                                        <a th:if="${app.student.resumeFileName != null}" th:href="@{'/uploads/' + ${app.student.resumeFileName}}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1"></i> Download</a>
+                                        <span th:if="${app.student.resumeFileName == null}" class="text-muted small">Not uploaded</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill" 
+                                              th:classappend="${app.status.name() == 'APPLIED' ? 'bg-info' : (app.status.name() == 'SHORTLISTED' ? 'bg-success' : 'bg-danger')}"
+                                              th:text="${app.status}">Status</span>
+                                    </td>
+                                    <td class="pe-4">
+                                        <form th:action="@{/employer/application/status/{id}(id=${app.id})}" method="post" class="d-flex align-items-center">
+                                            <input type="hidden" name="jobId" th:value="${job.id}">
+                                            <select name="status" class="form-select form-select-sm me-2" style="width: auto;">
+                                                <option th:each="stat : ${T(com.jobportal.entity.ApplicationStatus).values()}" 
+                                                        th:value="${stat}" 
+                                                        th:text="${stat}"
+                                                        th:selected="${stat == app.status}">
+                                                </option>
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                                        </form>
+                                        
+                                        <!-- Modal Trigger for full profile -->
+                                        <button type="button" class="btn btn-sm btn-link mt-1 p-0 text-decoration-none" data-bs-toggle="modal" th:data-bs-target="'#profileModal' + ${app.id}">
+                                            View Full Profile
+                                        </button>
+
+                                        <!-- Profile Modal -->
+                                        <div class="modal fade" th:id="'profileModal' + ${app.id}" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog modal-lg">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Applicant Profile: <span th:text="${app.student.fullName}">Name</span></h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="row">
+                                                            <div class="col-md-6 mb-3">
+                                                                <h6>Contact Information</h6>
+                                                                <p class="mb-1"><i class="bi bi-envelope"></i> <span th:text="${app.student.email}">Email</span></p>
+                                                                <p class="mb-1"><i class="bi bi-telephone"></i> <span th:text="${app.student.phone ?: 'N/A'}">Phone</span></p>
+                                                                <p class="mb-1"><i class="bi bi-geo-alt"></i> <span th:text="${app.student.location ?: 'N/A'}">Location</span></p>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <h6>Skills</h6>
+                                                                <p th:text="${app.student.skills ?: 'Not provided'}">Skills</p>
+                                                            </div>
+                                                        </div>
+                                                        <hr>
+                                                        <div class="mb-3">
+                                                            <h6>Education</h6>
+                                                            <p style="white-space: pre-wrap;" th:text="${app.student.education ?: 'Not provided'}">Education</p>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <h6>Experience</h6>
+                                                            <p style="white-space: pre-wrap;" th:text="${app.student.experience ?: 'Not provided'}">Experience</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

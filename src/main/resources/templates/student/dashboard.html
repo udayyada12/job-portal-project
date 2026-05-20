@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Student Dashboard</h2>
+            <p class="text-muted">Welcome to your dashboard</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="list-group shadow-sm">
+                <a th:href="@{/student/dashboard}" class="list-group-item list-group-item-action active"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+                <a th:href="@{/student/profile}" class="list-group-item list-group-item-action"><i class="bi bi-person me-2"></i>My Profile</a>
+                <a th:href="@{/student/jobs}" class="list-group-item list-group-item-action"><i class="bi bi-search me-2"></i>Find Jobs</a>
+                <a th:href="@{/student/applications}" class="list-group-item list-group-item-action"><i class="bi bi-file-earmark-text me-2"></i>My Applications</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="card bg-primary text-white h-100 shadow-sm border-0">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Applications</h5>
+                            <h1 class="display-4 fw-bold" th:text="${appCount}">0</h1>
+                            <p class="card-text">Jobs you have applied for.</p>
+                            <a th:href="@{/student/applications}" class="btn btn-light btn-sm">View Applications</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card bg-success text-white h-100 shadow-sm border-0">
+                        <div class="card-body">
+                            <h5 class="card-title">Find New Opportunities</h5>
+                            <p class="card-text mt-3">Browse the latest job listings and find your next career move.</p>
+                            <a th:href="@{/student/jobs}" class="btn btn-light btn-sm mt-3">Browse Jobs</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">Recent Applications</h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${applications.empty}" class="alert alert-info">
+                        You haven't applied to any jobs yet. <a th:href="@{/student/jobs}" class="alert-link">Find jobs here</a>.
+                    </div>
+                    <div class="table-responsive" th:if="${!applications.empty}">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Job Title</th>
+                                    <th>Company</th>
+                                    <th>Applied Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="app, iterStat : ${applications}" th:if="${iterStat.index < 5}">
+                                    <td th:text="${app.job.title}">Title</td>
+                                    <td th:text="${app.job.employer.fullName}">Company</td>
+                                    <td th:text="${#temporals.format(app.appliedDate, 'dd MMM yyyy')}">Date</td>
+                                    <td>
+                                        <span class="badge rounded-pill" 
+                                              th:classappend="${app.status.name() == 'APPLIED' ? 'bg-info' : (app.status.name() == 'SHORTLISTED' ? 'bg-success' : 'bg-danger')}"
+                                              th:text="${app.status}">Status</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-end mt-3" th:if="${!applications.empty}">
+                        <a th:href="@{/student/applications}" class="text-decoration-none">View all applications &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>
